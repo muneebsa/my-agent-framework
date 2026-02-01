@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: my-agent-framework
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    root: WARN
+    com.myagent: WARN

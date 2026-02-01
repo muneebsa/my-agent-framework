@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Detail - My Agent Framework</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { color: #2c3e50; margin-bottom: 10px; }
+        .back-link { margin-bottom: 20px; display: inline-block; }
+        a { color: #3498db; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .meta-item { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .meta-item label { font-size: 12px; color: #7f8c8d; text-transform: uppercase; display: block; margin-bottom: 5px; }
+        .meta-item .value { font-size: 16px; font-weight: 500; }
+        .status { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .section h2 { font-size: 16px; color: #2c3e50; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        pre { background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+        .error-box { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 15px; border-radius: 6px; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+        .nav-btn { display: inline-block; padding: 8px 16px; background: #3498db; color: white; border-radius: 4px; text-decoration: none; font-size: 14px; }
+        .nav-btn:hover { background: #2980b9; text-decoration: none; }
+        .nav-btn.disabled { background: #bdc3c7; pointer-events: none; }
+        .nav-info { color: #7f8c8d; font-size: 14px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .section-header h2 { margin: 0; border: none; padding: 0; }
+        .copy-btn { background: #3498db; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .copy-btn:hover { background: #2980b9; }
+        .copy-btn.copied { background: #27ae60; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="/admin/" class="back-link">&larr; Back to Dashboard</a>
+            <div class="nav-links">
+                <a th:href="${prevId != null ? '/admin/request/' + prevId : '#'}"
+                   th:class="${prevId == null ? 'nav-btn disabled' : 'nav-btn'}">&larr; Previous</a>
+                <span class="nav-info" th:text="${currentIndex + ' of ' + totalLogs}">1 of 10</span>
+                <a th:href="${nextId != null ? '/admin/request/' + nextId : '#'}"
+                   th:class="${nextId == null ? 'nav-btn disabled' : 'nav-btn'}">Next &rarr;</a>
+            </div>
+        </div>
+        <h1>Request #<span th:text="${currentIndex}">1</span></h1>
+
+        <div class="meta">
+            <div class="meta-item">
+                <label>Run ID</label>
+                <div class="value" th:text="${log.runId() != null ? log.runId() : '-'}">-</div>
+            </div>
+            <div class="meta-item">
+                <label>Agent</label>
+                <div class="value" th:text="${log.agentName() != null ? log.agentName() : '-'}">-</div>
+            </div>
+            <div class="meta-item">
+                <label>Timestamp</label>
+                <div class="value" th:text="${#temporals.format(log.timestamp(), 'yyyy-MM-dd HH:mm:ss')}">2024-01-01 12:00:00</div>
+            </div>
+            <div class="meta-item">
+                <label>Model</label>
+                <div class="value" th:text="${log.model()}">gpt-4</div>
+            </div>
+            <div class="meta-item">
+                <label>Duration</label>
+                <div class="value" th:text="${log.durationMs() + 'ms'}">0ms</div>
+            </div>
+            <div class="meta-item">
+                <label>Messages</label>
+                <div class="value" th:text="${log.messageCount()}">0</div>
+            </div>
+            <div class="meta-item">
+                <label>Prompt Tokens</label>
+                <div class="value" th:text="${log.promptTokens()}">0</div>
+            </div>
+            <div class="meta-item">
+                <label>Completion Tokens</label>
+                <div class="value" th:text="${log.completionTokens()}">0</div>
+            </div>
+            <div class="meta-item">
+                <label>Tools</label>
+                <div class="value" th:text="${log.toolCount()}">0</div>
+            </div>
+            <div class="meta-item">
+                <label>Status</label>
+                <div class="value">
+                    <span class="status success" th:if="${log.isSuccess()}">Success</span>
+                    <span class="status error" th:unless="${log.isSuccess()}">Error</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" th:if="${log.error() != null}">
+            <h2>Error</h2>
+            <div class="error-box" th:text="${log.error()}">Error message</div>
+        </div>
+
+        <div class="section" th:if="${log.requestBody() != null}">
+            <div class="section-header">
+                <h2>Request</h2>
+                <button class="copy-btn" onclick="copyToClipboard('requestBody', this)">Copy</button>
+            </div>
+            <pre id="requestBody" th:text="${log.requestBody()}">Request body</pre>
+        </div>
+
+        <div class="section" th:if="${log.responseBody() != null}">
+            <div class="section-header">
+                <h2>Response</h2>
+                <button class="copy-btn" onclick="copyToClipboard('responseBody', this)">Copy</button>
+            </div>
+            <pre id="responseBody" th:text="${log.responseBody()}">Response body</pre>
+        </div>
+    </div>
+
+    <script>
+        function formatJson(elementId) {
+            const el = document.getElementById(elementId);
+            if (el) {
+                try {
+                    const json = JSON.parse(el.textContent);
+                    el.textContent = JSON.stringify(json, null, 2);
+                } catch (e) {
+                    // Not valid JSON, leave as-is
+                }
+            }
+        }
+
+        function copyToClipboard(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (el) {
+                navigator.clipboard.writeText(el.textContent).then(() => {
+                    btn.textContent = 'Copied!';
+                    btn.classList.add('copied');
+                    setTimeout(() => {
+                        btn.textContent = 'Copy';
+                        btn.classList.remove('copied');
+                    }, 2000);
+                });
+            }
+        }
+
+        formatJson('requestBody');
+        formatJson('responseBody');
+    </script>
+</body>
+</html>

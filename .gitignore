@@ -1,0 +1,16 @@
+# Environment
+.env
+
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# Data
+data/
